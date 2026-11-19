@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>הדגמה אינטראקטיבית: מחיפוש קפיצות לכדורי הבדולח</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Fira+Code:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --slate: #475569;
+      --border: #e2e8f0;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --teal-dark: #0f766e;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --amber-dark: #b45309;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: var(--navy);
+      color: #f8fafc;
+      padding: 20px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 4px solid var(--teal);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(20, 184, 166, 0.18);
+      color: #14b8a6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand p {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #1e293b;
+      padding: 6px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      font-family: 'Heebo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1240px;
+      margin: 28px auto;
+      padding: 0 24px 48px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-subtitle {
+      font-size: 16px;
+      color: var(--slate);
+      margin-top: 4px;
+    }
+
+    .btn {
+      font-family: 'Heebo', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--teal-dark);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #ffffff;
+    }
+    .btn-amber:hover:not(:disabled) {
+      background: var(--amber-dark);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border-color: #cbd5e1;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-dark {
+      background: var(--navy);
+      color: #ffffff;
+    }
+    .btn-dark:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    /* Tab 1: Bridge Stepper */
+    .stepper-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .step-pill {
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.2s ease;
+      font-family: 'Heebo', sans-serif;
+    }
+
+    .step-pill.active {
+      border-color: var(--teal);
+      background: #f0fdfa;
+    }
+
+    .step-pill .step-num {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 2px;
+    }
+
+    .step-pill .step-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .bridge-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+      background: #f8fafc;
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .control-group label {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--navy);
+    }
+
+    .bridge-grid-wrapper {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .bridge-grid {
+      display: grid;
+      grid-template-columns: 180px repeat(10, minmax(74px, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .row-label {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      background: #f1f5f9;
+      color: var(--navy);
+      border: 1px solid #cbd5e1;
+    }
+
+    .row-label span {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--slate);
+    }
+
+    .cell {
+      border-radius: 10px;
+      padding: 14px 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 2px solid transparent;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .cell:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .cell-index {
+      background: #e2e8f0;
+      color: #334155;
+      font-family: 'Fira Code', monospace;
+      font-size: 16px;
+    }
+
+    .cell-num {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: var(--navy);
+      font-family: 'Fira Code', monospace;
+    }
+
+    .cell-num.target-match {
+      background: var(--amber-light);
+      border-color: var(--amber);
+    }
+
+    .cell-num.dimmed {
+      opacity: 0.25;
+      filter: grayscale(1);
+    }
+
+    .cell-bool-false {
+      background: var(--teal-light);
+      color: var(--teal-dark);
+    }
+
+    .cell-bool-true {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+    }
+
+    .cell-bool-first {
+      background: var(--amber);
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25);
+    }
+
+    .cell-floor {
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 15px;
+    }
+
+    .cell-floor.first-break {
+      background: var(--amber-light);
+      border-color: var(--amber);
+      color: var(--navy);
+    }
+
+    .hidden-row {
+      display: none !important;
+    }
+
+    .insight-banner {
+      margin-top: 20px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: #f0fdfa;
+      border-right: 5px solid var(--teal);
+      font-size: 16px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Tab 2: Live Simulation */
+    .sim-toolbar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      background: #f8fafc;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .sim-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-control label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--slate);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sim-control label strong {
+      color: var(--navy);
+      font-family: 'Fira Code', monospace;
+      font-size: 15px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    .preset-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      color: var(--navy);
+    }
+
+    .preset-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .race-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .race-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .algo-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .algo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .algo-title {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .algo-formula {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--slate);
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: 'Fira Code', monospace;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-top: 4px;
+    }
+
+    .balls-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .ball-icons {
+      display: flex;
+      gap: 10px;
+      font-size: 18px;
+    }
+
+    .ball-intact {
+      color: var(--teal);
+    }
+
+    .ball-broken {
+      color: var(--red);
+      opacity: 0.45;
+    }
+
+    /* Floor Grid */
+    .floors-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .floor-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 7px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .floor-tile.threshold-marker {
+      border: 2px dashed var(--amber);
+    }
+
+    .floor-tile.jump-safe {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--teal-dark);
+      transform: scale(1.06);
+    }
+
+    .floor-tile.jump-break {
+      background: var(--red);
+      color: #ffffff;
+      border-color: #991b1b;
+      transform: scale(1.1);
+    }
+
+    .floor-tile.linear-safe {
+      background: var(--blue-light);
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+
+    .floor-tile.found-target {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.3);
+    }
+
+    .trace-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trace-steps {
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: #5eead4;
+      word-break: break-word;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    /* Tab 3: Complexity Comparison Chart */
+    .chart-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-top: 16px;
+    }
+
+    .chart-row {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+
+    .chart-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 17px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 8px;
+      transition: width 0.35s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-building"></i></div>
+      <div>
+        <h1>מחיפוש קפיצות לחידת כדורי הבדולח</h1>
+        <p>סביבת הדגמה אינטראקטיבית לכיתה — הפשטה בוליאנית, קפיצות ואופטימיזציה</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="bridge">
+        <i class="fa-solid fa-bridge"></i>
+        1. הגשר: מספרים ← אמת ושקר
+      </button>
+      <button class="tab-btn" data-tab="sim">
+        <i class="fa-solid fa-play"></i>
+        2. מרוץ קפיצות חי
+      </button>
+      <button class="tab-btn" data-tab="math">
+        <i class="fa-solid fa-chart-bar"></i>
+        3. השוואת מקרה גרוע
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: THE BRIDGE -->
+    <section id="tab-bridge" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--teal);"></i>
+              איך מרווחים לא אחידים הופכים לקומות רציפות?
+            </h2>
+            <p class="card-subtitle">
+              עברו בין שלושת השלבים כדי להראות לתלמידים שהמערך הממוין והמגדל הם אותה בעיה בדיוק.
+            </p>
+          </div>
+          <button class="btn btn-outline" id="btn-randomize-arr">
+            <i class="fa-solid fa-shuffle"></i>
+            הגרל מספרים עולים חדשים
+          </button>
+        </div>
+
+        <!-- 3-Step Progression Selector -->
+        <div class="stepper-bar">
+          <button class="step-pill active" data-bridge-step="1">
+            <div class="step-num">שלב 1 מתוך 3</div>
+            <div class="step-label">מערך ממוין של מספרים עולים</div>
+          </button>
+          <button class="step-pill" data-bridge-step="2">
+            <div class="step-num">שלב 2 מתוך 3</div>
+            <div class="step-label">הפעלת שאלה בוליאנית (שקר / אמת)</div>
+          </button>
+          <button class="step-pill" data-bridge-step="3">
+            <div class="step-num">שלב 3 מתוך 3</div>
+            <div class="step-label">הקבלה מלאה לקומות המגדל</div>
+          </button>
+        </div>
+
+        <!-- Target Selector -->
+        <div class="bridge-controls">
+          <div class="control-group">
+            <label for="target-slider">ערך יעד לחיפוש (target):</label>
+            <input type="range" id="target-slider" min="0" max="9" value="4" style="width: 180px;" />
+            <span id="target-display" style="font-family: 'Fira Code', monospace; font-weight: 800; font-size: 18px; color: var(--amber-dark); background: var(--amber-light); padding: 2px 10px; border-radius: 6px;">25</span>
+          </div>
+          <div style="font-size: 14px; color: var(--slate);">
+            <i class="fa-solid fa-hand-pointer"></i>
+            טיפ: לחצו על כל תא בטבלה כדי לבדוק אותו או לבחור בו כיעד!
+          </div>
+        </div>
+
+        <!-- Dynamic Bridge Grid -->
+        <div class="bridge-grid-wrapper">
+          <div class="bridge-grid" id="bridge-grid"></div>
+        </div>
+
+        <div class="insight-banner" id="bridge-insight">
+          <i class="fa-solid fa-lightbulb" style="font-size: 22px; color: var(--teal);"></i>
+          <div id="bridge-insight-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE RACE SIMULATION -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <i class="fa-solid fa-bolt" style="color: var(--amber);"></i>
+              סימולציה חיה: צעד קבוע (√N) מול צעד מתכווץ (√2N)
+            </h2>
+            <p class="card-subtitle">
+              בחרו גודל מגדל וקומת שבירה, והריצו את שני האלגוריתמים זה לצד זה.
+            </p>
+          </div>
+        </div>
+
+        <!-- Simulation Parameters -->
+        <div class="sim-toolbar">
+          <div class="sim-control">
+            <label>
+              <span>מספר קומות / איברים (N):</span>
+              <strong id="lbl-n">100</strong>
+            </label>
+            <div class="preset-btns">
+              <button class="preset-btn" data-n="25">25</button>
+              <button class="preset-btn" data-n="36">36</button>
+              <button class="preset-btn" data-n="64">64</button>
+              <button class="preset-btn active" data-n="100">100</button>
+            </div>
+          </div>
+
+          <div class="sim-control">
+            <label>
+              <span>קומת השבירה הראשונה (T):</span>
+              <strong id="lbl-t">99</strong>
+            </label>
+            <input type="range" id="slider-t" min="1" max="100" value="99" />
+          </div>
+
+          <div class="sim-control">
+            <label><span>בחירה מהירה של תרחיש:</span></label>
+            <div class="preset-btns">
+              <button class="btn btn-outline" id="btn-worst-fixed" style="padding: 6px 12px; font-size: 13px;">
+                מקרה גרוע לצעד קבוע
+              </button>
+              <button class="btn btn-outline" id="btn-random-t" style="padding: 6px 12px; font-size: 13px;">
+                <i class="fa-solid fa-dice"></i> אקראי
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="playback-bar">
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="btn-play">
+              <i class="fa-solid fa-play"></i>
+              הרץ סימולציה
+            </button>
+            <button class="btn btn-dark" id="btn-step">
+              <i class="fa-solid fa-forward-step"></i>
+              צעד בודד
+            </button>
+            <button class="btn btn-outline" id="btn-reset">
+              <i class="fa-solid fa-rotate-right"></i>
+              איפוס
+            </button>
+          </div>
+
+          <div style="font-size: 14px; font-weight: 700; color: var(--slate);">
+            לחצו על כל קומה במגדל כדי לקבוע אותה כקומת השבירה!
+          </div>
+        </div>
+
+        <!-- Side-by-side Race -->
+        <div class="race-grid">
+          <!-- Fixed Step Panel -->
+          <div class="algo-panel">
+            <div class="algo-header">
+              <div>
+                <div class="algo-title" style="color: var(--teal-dark);">צעד קבוע (Jump Search)</div>
+                <div style="font-size: 13px; color: var(--slate);" id="fixed-desc">קפיצות קבועות בגודל m = 10</div>
+              </div>
+              <div class="algo-formula" id="fixed-formula">m = ⌊√100⌋ = 10</div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="stat-val" id="fixed-jumps" style="color: var(--teal);">0</div>
+                <div class="stat-lbl">קפיצות (שלב 1)</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="fixed-linear" style="color: var(--blue);">0</div>
+                <div class="stat-lbl">סריקה (שלב 2)</div>
+              </div>
+              <div class="stat-box" style="background: #f0fdfa; border-color: var(--teal);">
+                <div class="stat-val" id="fixed-total" style="color: var(--navy);">0</div>
+                <div class="stat-lbl">סה״כ הטלות</div>
+              </div>
+            </div>
+
+            <div class="balls-status">
+              <span>מצב כדורי הבדולח:</span>
+              <div class="ball-icons" id="fixed-balls">
+                <i class="fa-solid fa-gem ball-intact" title="כדור 1 שלם"></i>
+                <i class="fa-solid fa-gem ball-intact" title="כדור 2 שלם"></i>
+              </div>
+            </div>
+
+            <div class="floors-grid" id="grid-fixed"></div>
+
+            <div class="trace-box">
+              <div style="font-size: 12px; color: #94a3b8; font-weight: 700;">רצף ההטלות שנבדקו:</div>
+              <div class="trace-steps" id="trace-fixed">ממתין להפעלה...</div>
+            </div>
+          </div>
+
+          <!-- Shrinking Step Panel -->
+          <div class="algo-panel">
+            <div class="algo-header">
+              <div>
+                <div class="algo-title" style="color: var(--amber-dark);">צעד מתכווץ (אופטימלי)</div>
+                <div style="font-size: 13px; color: var(--slate);" id="shrink-desc">מתחילים ב-14 ומקטינים ב-1 בכל קפיצה</div>
+              </div>
+              <div class="algo-formula" id="shrink-formula">x = 14 (14×15/2 ≥ 100)</div>
+            </div>
+
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="stat-val" id="shrink-jumps" style="color: var(--teal);">0</div>
+                <div class="stat-lbl">קפיצות (שלב 1)</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="shrink-linear" style="color: var(--blue);">0</div>
+                <div class="stat-lbl">סריקה (שלב 2)</div>
+              </div>
+              <div class="stat-box" style="background: #fffbeb; border-color: var(--amber);">
+                <div class="stat-val" id="shrink-total" style="color: var(--navy);">0</div>
+                <div class="stat-lbl">סה״כ הטלות</div>
+              </div>
+            </div>
+
+            <div class="balls-status">
+              <span>מצב כדורי הבדולח:</span>
+              <div class="ball-icons" id="shrink-balls">
+                <i class="fa-solid fa-gem ball-intact" title="כדור 1 שלם"></i>
+                <i class="fa-solid fa-gem ball-intact" title="כדור 2 שלם"></i>
+              </div>
+            </div>
+
+            <div class="floors-grid" id="grid-shrink"></div>
+
+            <div class="trace-box">
+              <div style="font-size: 12px; color: #94a3b8; font-weight: 700;">רצף ההטלות שנבדקו:</div>
+              <div class="trace-steps" id="trace-shrink">ממתין להפעלה...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: var(--teal);"></div>
+            <span>קפיצה בטוחה (שקר / שרד)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: var(--red);"></div>
+            <span>חריגה ראשונה (אמת / כדור 1 נשבר)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: var(--blue-light); border: 1px solid #93c5fd;"></div>
+            <span>סריקה סדרתית (כדור 2)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: #16a34a;"></div>
+            <span>נמצאה קומת השבירה הראשונה!</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="border: 2px dashed var(--amber);"></div>
+            <span>קומת היעד האמיתית (T)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WORST-CASE COMPARISON -->
+    <section id="tab-math" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">
+              <i class="fa-solid fa-scale-balanced" style="color: var(--teal);"></i>
+              השוואת מספר הבדיקות במקרה הגרוע עבור N משתנה
+            </h2>
+            <p class="card-subtitle">
+              הזיזו את הסליידר כדי לראות איך הפער בין צעד קבוע (2√N - 1) לצעד מתכווץ (√2N) גדל ככל שהמגדל גבוה יותר.
+            </p>
+          </div>
+        </div>
+
+        <div class="bridge-controls">
+          <div class="control-group" style="flex: 1; min-width: 260px;">
+            <label for="math-n-slider">גובה המגדל / גודל המערך (N):</label>
+            <input type="range" id="math-n-slider" min="10" max="500" value="100" style="flex: 1;" />
+            <span id="math-n-val" style="font-family: 'Fira Code', monospace; font-weight: 800; font-size: 20px; background: var(--navy); color: #fff; padding: 4px 12px; border-radius: 8px;">100</span>
+          </div>
+        </div>
+
+        <div class="chart-bars">
+          <div class="chart-row">
+            <div class="chart-row-top">
+              <span style="color: var(--teal-dark);">צעד קבוע — Jump Search (m = ⌊√N⌋)</span>
+              <span id="bar-fixed-lbl" style="font-family: 'Fira Code', monospace; color: var(--teal-dark);">19 בדיקות</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="bar-fixed" style="width: 100%; background: var(--teal);"></div>
+            </div>
+          </div>
+
+          <div class="chart-row">
+            <div class="chart-row-top">
+              <span style="color: var(--amber-dark);">צעד מתכווץ — כדורי בדולח אופטימלי (x, x-1, ...)</span>
+              <span id="bar-shrink-lbl" style="font-family: 'Fira Code', monospace; color: var(--amber-dark);">14 בדיקות (חיסכון של 26%)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="bar-shrink" style="width: 74%; background: var(--amber);"></div>
+            </div>
+          </div>
+
+          <div class="chart-row">
+            <div class="chart-row-top">
+              <span style="color: var(--slate);">חיפוש בינארי (ללא מגבלת שבירת כדורים — ⌊log₂N⌋ + 1)</span>
+              <span id="bar-bin-lbl" style="font-family: 'Fira Code', monospace; color: var(--slate);">7 בדיקות (שובר עד 7 כדורים!)</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="bar-bin" style="width: 37%; background: #64748b;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // TAB NAVIGATION
+    // ==========================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ==========================================
+    // TAB 1: THE BOOLEAN PREDICATE BRIDGE
+    // ==========================================
+    let bridgeArray = [4, 9, 13, 19, 25, 31, 42, 50, 64, 78];
+    let targetIndex = 4;
+    let bridgeStep = 1;
+
+    function generateRandomAscending() {
+      const arr = [];
+      let current = Math.floor(Math.random() * 6) + 2;
+      for (let i = 0; i < 10; i++) {
+        arr.push(current);
+        current += Math.floor(Math.random() * 9) + 2;
+      }
+      bridgeArray = arr;
+      renderBridge();
+    }
+
+    function renderBridge() {
+      const targetVal = bridgeArray[targetIndex];
+      document.getElementById('target-slider').value = targetIndex;
+      document.getElementById('target-display').textContent = targetVal;
+
+      const grid = document.getElementById('bridge-grid');
+      grid.innerHTML = '';
+
+      // Row 1: Indices
+      const idxLabel = document.createElement('div');
+      idxLabel.className = 'row-label';
+      idxLabel.innerHTML = 'אינדקס רציף<span>מיקום בזיכרון (0..9)</span>';
+      grid.appendChild(idxLabel);
+
+      for (let i = 0; i < 10; i++) {
+        const c = document.createElement('div');
+        c.className = 'cell cell-index';
+        c.textContent = i;
+        c.onclick = () => { targetIndex = i; renderBridge(); };
+        grid.appendChild(c);
+      }
+
+      // Row 2: Ascending Numbers
+      const numLabel = document.createElement('div');
+      numLabel.className = 'row-label' + (bridgeStep === 3 ? ' hidden-row' : '');
+      numLabel.innerHTML = 'מספרים עולים<span>ערכי המערך A[i]</span>';
+      grid.appendChild(numLabel);
+
+      for (let i = 0; i < 10; i++) {
+        const c = document.createElement('div');
+        c.className = 'cell cell-num' +
+          (i === targetIndex ? ' target-match' : '') +
+          (bridgeStep === 3 ? ' hidden-row' : '');
+        c.textContent = bridgeArray[i];
+        c.onclick = () => { targetIndex = i; renderBridge(); };
+        grid.appendChild(c);
+      }
+
+      // Row 3: Boolean Predicate (Step >= 2)
+      const boolLabel = document.createElement('div');
+      boolLabel.className = 'row-label' + (bridgeStep < 2 ? ' hidden-row' : '');
+      boolLabel.innerHTML = `האם A[i] ≥ ${targetVal}?<span>פרדיקט בוליאני מונוטוני</span>`;
+      grid.appendChild(boolLabel);
+
+      for (let i = 0; i < 10; i++) {
+        const isTrue = bridgeArray[i] >= targetVal;
+        const isFirstTrue = i === targetIndex;
+        const c = document.createElement('div');
+        c.className = 'cell ' +
+          (isFirstTrue ? 'cell-bool-first' : (isTrue ? 'cell-bool-true' : 'cell-bool-false')) +
+          (bridgeStep < 2 ? ' hidden-row' : '');
+        c.textContent = isTrue ? 'אמת' : 'שקר';
+        c.onclick = () => { targetIndex = i; renderBridge(); };
+        grid.appendChild(c);
+      }
+
+      // Row 4: Consecutive Building Floors (Step === 3)
+      const floorLabel = document.createElement('div');
+      floorLabel.className = 'row-label' + (bridgeStep < 3 ? ' hidden-row' : '');
+      floorLabel.innerHTML = 'קומות המגדל (1..10)<span>הפלת כדור בדולח</span>';
+      grid.appendChild(floorLabel);
+
+      for (let i = 0; i < 10; i++) {
+        const breaks = i >= targetIndex;
+        const isFirstBreak = i === targetIndex;
+        const c = document.createElement('div');
+        c.className = 'cell cell-floor' +
+          (isFirstBreak ? ' first-break' : '') +
+          (bridgeStep < 3 ? ' hidden-row' : '');
+        c.innerHTML = `<span>קומה ${i + 1}</span><span style="font-size:13px; color:${breaks ? '#b45309' : '#0f766e'};">${breaks ? '💥 נשבר' : '💎 שלם'}</span>`;
+        c.onclick = () => { targetIndex = i; renderBridge(); };
+        grid.appendChild(c);
+      }
+
+      // Update Insight Text
+      const insightText = document.getElementById('bridge-insight-text');
+      if (bridgeStep === 1) {
+        insightText.innerHTML = `<strong>שלב 1:</strong> יש לנו מערך ממוין עם הפרשים לא אחידים בין המספרים (למשל בין ${bridgeArray[0]} ל-${bridgeArray[1]} לעומת בין ${bridgeArray[8]} ל-${bridgeArray[9]}). חיפוש קפיצות כלל לא משתמש בגודל ההפרשים!`;
+      } else if (bridgeStep === 2) {
+        insightText.innerHTML = `<strong>רגע ה״אאוריקה״:</strong> ברגע ששואלים בכל תא רק ״האם הערך גדול או שווה ל-${targetVal}?״, המספרים עצמם הופכים לרצף של <strong>שקר</strong> ואחריו <strong>אמת</strong> על אינדקסים רציפים.`;
+      } else {
+        insightText.innerHTML = `<strong>הגשר הושלם:</strong> הסרנו את שורת המספרים! קומות המגדל 1 עד 10 הן בדיוק האינדקסים הרציפים, ומציאת ה״אמת״ הראשון (אינדקס ${targetIndex}) זהה למציאת קומת השבירה הראשונה (קומה ${targetIndex + 1}).`;
+      }
+    }
+
+    document.querySelectorAll('.step-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.step-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        bridgeStep = parseInt(pill.dataset.bridgeStep, 10);
+        renderBridge();
+      });
+    });
+
+    document.getElementById('target-slider').addEventListener('input', (e) => {
+      targetIndex = parseInt(e.target.value, 10);
+      renderBridge();
+    });
+
+    document.getElementById('btn-randomize-arr').addEventListener('click', generateRandomAscending);
+
+    // ==========================================
+    // TAB 2: LIVE RACE SIMULATION
+    // ==========================================
+    let simN = 100;
+    let simT = 99;
+    let fixedSteps = [];
+    let shrinkSteps = [];
+    let currentStepIdx = 0;
+    let playTimer = null;
+
+    function buildFixedPlan(N, T) {
+      const m = Math.floor(Math.sqrt(N));
+      const steps = [];
+      let prev = 0;
+      let curr = m;
+
+      while (curr < N) {
+        if (curr >= T) {
+          steps.push({ floor: curr, type: 'jump-break' });
+          break;
+        } else {
+          steps.push({ floor: curr, type: 'jump-safe' });
+          prev = curr;
+          curr += m;
+        }
+      }
+
+      if (steps.length === 0 || steps[steps.length - 1].type !== 'jump-break') {
+        if (N >= T) {
+          steps.push({ floor: N, type: 'jump-break' });
+        } else {
+          steps.push({ floor: N, type: 'jump-safe' });
+        }
+      }
+
+      const breakFloor = steps[steps.length - 1].floor;
+      for (let j = prev + 1; j < breakFloor; j++) {
+        if (j === T) {
+          steps.push({ floor: j, type: 'found-target' });
+          return steps;
+        } else {
+          steps.push({ floor: j, type: 'linear-safe' });
+        }
+      }
+
+      // If loop finished without breaking earlier, breakFloor itself is T
+      steps[steps.length - 1].type = 'found-target';
+      steps[steps.length - 1].wasBreak = true;
+      return steps;
+    }
+
+    function buildShrinkPlan(N, T) {
+      const x = Math.ceil((-1 + Math.sqrt(1 + 8 * N)) / 2);
+      const steps = [];
+      let step = x;
+      let prev = 0;
+      let breakFloor = N;
+
+      while (prev < N) {
+        const curr = Math.min(prev + step, N);
+        if (curr >= T) {
+          steps.push({ floor: curr, type: 'jump-break' });
+          breakFloor = curr;
+          break;
+        } else {
+          steps.push({ floor: curr, type: 'jump-safe' });
+          prev = curr;
+          step = Math.max(1, step - 1);
+        }
+      }
+
+      for (let j = prev + 1; j < breakFloor; j++) {
+        if (j === T) {
+          steps.push({ floor: j, type: 'found-target' });
+          return steps;
+        } else {
+          steps.push({ floor: j, type: 'linear-safe' });
+        }
+      }
+
+      steps[steps.length - 1].type = 'found-target';
+      steps[steps.length - 1].wasBreak = true;
+      return steps;
+    }
+
+    function initSimulation() {
+      stopPlayback();
+      currentStepIdx = 0;
+
+      const m = Math.floor(Math.sqrt(simN));
+      const x = Math.ceil((-1 + Math.sqrt(1 + 8 * simN)) / 2);
+
+      document.getElementById('lbl-n').textContent = simN;
+      document.getElementById('lbl-t').textContent = simT;
+      const sliderT = document.getElementById('slider-t');
+      sliderT.max = simN;
+      sliderT.value = simT;
+
+      document.getElementById('fixed-desc').textContent = `קפיצות קבועות בגודל m = ${m}`;
+      document.getElementById('fixed-formula').textContent = `m = ⌊√${simN}⌋ = ${m}`;
+
+      document.getElementById('shrink-desc').textContent = `מתחילים ב-${x} ומקטינים ב-1 בכל קפיצה`;
+      document.getElementById('shrink-formula').textContent = `x = ${x} (${x}×${x + 1}/2 ≥ ${simN})`;
+
+      fixedSteps = buildFixedPlan(simN, simT);
+      shrinkSteps = buildShrinkPlan(simN, simT);
+
+      renderSimGrids();
+    }
+
+    function renderSimGrids() {
+      renderSingleAlgo('fixed', fixedSteps);
+      renderSingleAlgo('shrink', shrinkSteps);
+    }
+
+    function renderSingleAlgo(prefix, plan) {
+      const grid = document.getElementById('grid-' + prefix);
+      grid.innerHTML = '';
+
+      const cols = simN <= 36 ? 6 : (simN <= 64 ? 8 : 10);
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+
+      const activeSlice = plan.slice(0, currentStepIdx);
+      const stateMap = new Map();
+      let jumps = 0;
+      let linear = 0;
+      let ball1Broken = false;
+      let found = false;
+
+      activeSlice.forEach(s => {
+        stateMap.set(s.floor, s.type);
+        if (s.type === 'jump-safe' || s.type === 'jump-break' || s.wasBreak) {
+          jumps++;
+        } else {
+          linear++;
+        }
+        if (s.type === 'jump-break' || s.wasBreak) {
+          ball1Broken = true;
+        }
+        if (s.type === 'found-target') {
+          found = true;
+        }
+      });
+
+      for (let f = 1; f <= simN; f++) {
+        const tile = document.createElement('div');
+        tile.className = 'floor-tile' + (f === simT ? ' threshold-marker' : '');
+        if (stateMap.has(f)) {
+          tile.classList.add(stateMap.get(f));
+        }
+        tile.textContent = f;
+        tile.title = `לחץ לקביעת קומה ${f} כקומת השבירה`;
+        tile.onclick = () => {
+          simT = f;
+          initSimulation();
+        };
+        grid.appendChild(tile);
+      }
+
+      document.getElementById(prefix + '-jumps').textContent = jumps;
+      document.getElementById(prefix + '-linear').textContent = linear;
+      document.getElementById(prefix + '-total').textContent = jumps + linear;
+
+      const ballsEl = document.getElementById(prefix + '-balls');
+      if (found) {
+        ballsEl.innerHTML = `<span style="color:#16a34a; font-size:14px;">נמצאה קומה ${simT}!</span>`;
+      } else if (ball1Broken) {
+        ballsEl.innerHTML = `
+          <i class="fa-solid fa-gem ball-broken" title="כדור 1 נשבר"></i>
+          <i class="fa-solid fa-gem ball-intact" title="כדור 2 פעיל בסריקה"></i>
+        `;
+      } else {
+        ballsEl.innerHTML = `
+          <i class="fa-solid fa-gem ball-intact" title="כדור 1 שלם"></i>
+          <i class="fa-solid fa-gem ball-intact" title="כדור 2 שלם"></i>
+        `;
+      }
+
+      const traceEl = document.getElementById('trace-' + prefix);
+      if (activeSlice.length === 0) {
+        traceEl.textContent = 'ממתין להפעלה...';
+      } else {
+        traceEl.textContent = activeSlice.map(s => {
+          if (s.type === 'jump-break' || s.wasBreak) return `${s.floor}💥`;
+          if (s.type === 'found-target') return `${s.floor}✅`;
+          return `${s.floor}`;
+        }).join(' ← ');
+      }
+    }
+
+    function stepSimulation() {
+      const maxLen = Math.max(fixedSteps.length, shrinkSteps.length);
+      if (currentStepIdx < maxLen) {
+        currentStepIdx++;
+        renderSimGrids();
+      } else {
+        stopPlayback();
+      }
+    }
+
+    function stopPlayback() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      document.getElementById('btn-play').innerHTML = '<i class="fa-solid fa-play"></i> הרץ סימולציה';
+    }
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (playTimer) {
+        stopPlayback();
+        return;
+      }
+      const maxLen = Math.max(fixedSteps.length, shrinkSteps.length);
+      if (currentStepIdx >= maxLen) {
+        currentStepIdx = 0;
+      }
+      document.getElementById('btn-play').innerHTML = '<i class="fa-solid fa-pause"></i> השהה';
+      playTimer = setInterval(stepSimulation, 380);
+    });
+
+    document.getElementById('btn-step').addEventListener('click', () => {
+      stopPlayback();
+      stepSimulation();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', initSimulation);
+
+    document.querySelectorAll('.preset-btn[data-n]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn[data-n]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        simN = parseInt(btn.dataset.n, 10);
+        simT = Math.max(1, simN - 1);
+        initSimulation();
+      });
+    });
+
+    document.getElementById('slider-t').addEventListener('input', (e) => {
+      simT = parseInt(e.target.value, 10);
+      initSimulation();
+    });
+
+    document.getElementById('btn-worst-fixed').addEventListener('click', () => {
+      simT = Math.max(1, simN - 1);
+      initSimulation();
+    });
+
+    document.getElementById('btn-random-t').addEventListener('click', () => {
+      simT = Math.floor(Math.random() * simN) + 1;
+      initSimulation();
+    });
+
+    // ==========================================
+    // TAB 3: WORST-CASE COMPARISON CHART
+    // ==========================================
+    function updateMathChart(N) {
+      document.getElementById('math-n-val').textContent = N;
+      const m = Math.floor(Math.sqrt(N));
+      const fixedWorst = Math.floor(N / m) + (m - 1);
+      const shrinkWorst = Math.ceil((-1 + Math.sqrt(1 + 8 * N)) / 2);
+      const binWorst = Math.floor(Math.log2(N)) + 1;
+
+      const savings = Math.round(((fixedWorst - shrinkWorst) / fixedWorst) * 100);
+
+      document.getElementById('bar-fixed-lbl').textContent = `${fixedWorst} בדיקות (m = ${m})`;
+      document.getElementById('bar-shrink-lbl').textContent = `${shrinkWorst} בדיקות (חיסכון של ${savings}%)`;
+      document.getElementById('bar-bin-lbl').textContent = `${binWorst} בדיקות (שובר עד ${binWorst} כדורים!)`;
+
+      document.getElementById('bar-fixed').style.width = '100%';
+      document.getElementById('bar-shrink').style.width = `${Math.max(12, (shrinkWorst / fixedWorst) * 100)}%`;
+      document.getElementById('bar-bin').style.width = `${Math.max(8, (binWorst / fixedWorst) * 100)}%`;
+    }
+
+    document.getElementById('math-n-slider').addEventListener('input', (e) => {
+      updateMathChart(parseInt(e.target.value, 10));
+    });
+
+    // Initial Renders
+    renderBridge();
+    initSimulation();
+    updateMathChart(100);
+  </script>
+</body>
+</html>
