@@ -1,6 +1,6 @@
 # Welcome!
 
 ## [מדמ"ח הראשונים תשפ"ז](https://docs.google.com/document/d/1FaTHIQLT4tUsDRs_0o7S73etL-K6LvGWyk4saS6gH4o/preview)
-## [בינה מלאכותית](https://docs.google.com/document/d/1vAQJyeZgq4T-8wa2yVc0mrfikS7Xc_gU2P9oQUvQn_s/preview)
+## [בינה מלאכותית תשפ"ז](https://docs.google.com/document/d/1vAQJyeZgq4T-8wa2yVc0mrfikS7Xc_gU2P9oQUvQn_s/preview)
 ## [חדר הזום שלי](https://us04web.zoom.us/j/5684313969?pwd=y47f4iXk0WOF74rsa41xTKanQrrsbW.1)
 ## [השתלמות עם שחר](https://docs.google.com/document/d/1K84RTRjNz3WNT3cd0_XN-ptlecKd_bIs8myPB67V4cg/preview)
